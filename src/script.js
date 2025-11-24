@@ -473,14 +473,15 @@ scene.add(camera)
 
 // // Controls
 const controls = new OrbitControls(camera, canvas)
-controls.enableDamping = true
+controls.enabled = false
 
 
 /**
  * Renderer
  */
 const renderer = new THREE.WebGLRenderer({
-    canvas: canvas
+    canvas: canvas,
+    alpha: true
 })
 renderer.setSize(sizes.width, sizes.height)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -507,12 +508,12 @@ const rim = new THREE.DirectionalLight(0xff0040, 0.4);
 rim.position.set(-5, 2, -10);
 scene.add(rim);
 
-const leftAcc = new THREE.PointLight(0xffffff, 1);
+const leftAcc = new THREE.PointLight(0xffffff, 4);
 leftAcc.position.set(-4.5, -2, -9); // vicino al tubo sinistro
 scene.add(leftAcc);
 
-const rightAcc = new THREE.PointLight(0xffffff, 1);
-rightAcc.position.set(4.5, -2, -9);
+const rightAcc = new THREE.PointLight(0xffffff, 4);
+rightAcc.position.set(4.5, -1.7, -9.5);
 scene.add(rightAcc);
 
 // Particles
@@ -525,7 +526,7 @@ const positions = new Float32Array(particlesCount * 3) // Multiply by 3 because 
 
 for(let i = 0; i < particlesCount * 3; i++) // Multiply by 3 for same reason
 {
-    positions[i*3] = (Math.random() - 0.5) * 20
+    positions[i*3] = (Math.random() - 0.5) * 30
     positions[i*3 + 1] = (Math.random() - 0.5) * 10
     positions[i*3 + 2] = (Math.random() - 0.5) * 10
 }
@@ -539,7 +540,9 @@ const particlesMaterial = new THREE.PointsMaterial({
     map: particleTexture,
     transparent: true,
     size: 0.06,
-    sizeAttenuation: true
+    sizeAttenuation: true,
+    alphaTest: 0.001,
+    blending: THREE.AdditiveBlending,
 })
 
 const particles = new THREE.Points(particlesGeometry, particlesMaterial)
@@ -552,7 +555,8 @@ let logoHat = null
 loader.load('./logo/luffy_hat.glb', (gltf) => {
     logoHat = gltf.scene
     logoHat.scale.set(0.5, 0.5, 0.5)
-    logoHat.position.set(-6,2,-5)
+    logoHat.position.set(0,3,-5)
+    logoHat.rotateX(0.5)
     scene.add(logoHat)
 });
 
@@ -566,16 +570,16 @@ const tick = () =>
 {
     const elapsedTime = clock.getElapsedTime()
 
-    cannon.rotation.z = elapsedTime * 0.7
+    cannon.rotation.z = elapsedTime * 0.05
+
+    particles.rotation.y = elapsedTime * 0.01
 
     // Update controls
-    controls.update()
+    // controls.update()
 
     // Update hat
     if(logoHat){
         logoHat.rotation.y = elapsedTime * 0.5
-        logoHat.rotation.x = elapsedTime * 0.5
-        logoHat.rotation.z = elapsedTime * 0.2
     }
     
 
